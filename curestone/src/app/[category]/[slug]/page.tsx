@@ -440,7 +440,7 @@ function blockText(block: PortableTextBlock): string {
     .trim();
 }
 
-const FAQ_HEADING_RE = /frequently asked questions|^faqs?\b/i;
+const FAQ_HEADING_RE = /frequently asked questions|^faqs?\b|अक्सर\s+पूछे\s+जाने\s+वाले\s+(सवाल|प्रश्न)/i;
 
 function isFaqSectionHeading(block: PortableTextBlock): boolean {
   if (block.style !== "h2" && block.style !== "h3") return false;
@@ -475,8 +475,8 @@ function isQuestionBlock(block: PortableTextBlock): boolean {
 /**
  * Pulls real Q&A pairs out of a post's own body — never invented. Google
  * requires FAQPage markup to mirror on-page content exactly, so this only
- * extracts from an explicit "Frequently Asked Questions" (or "FAQ(s)")
- * heading: everything after it, up to the next H2 that isn't itself another
+ * extracts from an explicit "Frequently Asked Questions" (or "FAQ(s)", or
+ * Hindi "अक्सर पूछे जाने वाले सवाल/प्रश्न") heading: everything after it, up to the next H2 that isn't itself another
  * FAQ label (an H3 doesn't end the section — it may itself be a pattern-B
  * question), is scanned for question/answer pairs. Posts without that
  * labelled section yield an empty array and get no FAQPage schema —
