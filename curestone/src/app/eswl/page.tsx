@@ -7,8 +7,8 @@ import { FAQ_CATEGORIES } from "@/constants/faqs";
 
 const faqCategory = FAQ_CATEGORIES.find((category) => category.slug === "eswl")!;
 
-const TITLE = "ESWL Lithotripsy — Kidney Stone Treatment";
-const DESCRIPTION = "ESWL uses shock waves to break kidney stones without surgery. Learn about candidacy, procedure and recovery at Cure Stone Hospital in Sector 52, Gurgaon.";
+const TITLE = "ESWL Lithotripsy for Kidney Stones: Procedure & Suitability";
+const DESCRIPTION = "ESWL uses shock waves to break kidney stones with no cut. See which stones it suits, how it is done step by step, recovery, side effects and success rates.";
 const URL = "https://thecurestone.com/eswl";
 
 export const metadata: Metadata = {
@@ -82,6 +82,22 @@ const facts = [
   { icon: "🔄", title: "Repeat Sessions", desc: "Multiple sessions may be needed for larger stones." },
 ];
 
+const eswlSteps = [
+  { num: "01", title: "Scan Review", desc: "A CT KUB confirms the stone's size, position and density (Hounsfield units), which predicts whether shock waves will break it." },
+  { num: "02", title: "Preparation", desc: "Urine is checked for infection and blood thinners are reviewed. You lie on the treatment table, usually with pain relief or light sedation." },
+  { num: "03", title: "Targeting", desc: "X-ray or ultrasound locates the stone, and a water-filled cushion is placed against your side or back." },
+  { num: "04", title: "Shock Waves", desc: "Several thousand focused shock waves are delivered over 45–60 minutes. You feel a rhythmic tapping." },
+  { num: "05", title: "Fragments Pass", desc: "The stone breaks into grains that pass in the urine over days to weeks. Pink urine and mild colic are common." },
+  { num: "06", title: "Follow-Up", desc: "An X-ray or ultrasound checks clearance. A second session or RIRS may be advised if fragments remain." },
+];
+
+const eswlSuitability: Array<[string, string]> = [
+  ["Stone size", "Best for stones up to about 10 mm; selected stones up to 15–20 mm."],
+  ["Location", "Kidney (upper and middle parts, renal pelvis) and upper ureter. Lower pole stones clear less well."],
+  ["Hardness", "Softer stones break best. Very dense stones (high Hounsfield units) or calcium oxalate monohydrate and cystine stones resist shock waves."],
+  ["Body build", "A long skin-to-stone distance in larger body sizes reduces success."],
+];
+
 // Real video from the Cure Stone YouTube channel embedded on this page.
 // uploadDate/duration pulled from the video's own YouTube watch page metadata.
 const videoSchema = {
@@ -129,7 +145,7 @@ export default function ESWLPage() {
             <div className="max-w-3xl">
               <span className="inline-block px-4 py-1.5 mb-6 text-[10px] font-black tracking-widest text-primary bg-primary/10 border border-primary/20 rounded-full uppercase">Non-Invasive Treatment</span>
               <h1 className="text-4xl md:text-6xl lg:text-7xl font-black tracking-tight text-slate-900 leading-[1.1] md:leading-[1.05] mb-6">
-                ESWL <span className="text-primary italic">Lithotripsy</span>
+                ESWL <span className="text-primary italic">Lithotripsy</span> for Kidney Stones
               </h1>
               <p className="text-lg md:text-xl text-slate-600 font-medium leading-relaxed max-w-2xl mb-10">
                 Extracorporeal Shock Wave Lithotripsy — shock waves delivered from outside the body to shatter kidney stones without any cuts or surgery.
@@ -208,6 +224,48 @@ export default function ESWLPage() {
                   Use Our Symptom Checker <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
                 </Link>
               </div>
+            </div>
+          </div>
+
+          <div className="mb-20">
+            <h2 className="text-3xl md:text-5xl font-black text-foreground text-center mb-12">How ESWL Is Done, <span className="text-primary">Step by Step</span></h2>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {eswlSteps.map((step) => (
+                <div key={step.num} className="bg-white border border-border/30 rounded-3xl p-8 shadow-sm">
+                  <span className="text-4xl md:text-5xl font-black text-primary/20">{step.num}</span>
+                  <h3 className="text-lg md:text-xl font-black text-slate-900 mt-4 mb-2">{step.title}</h3>
+                  <p className="text-slate-500 font-medium leading-relaxed text-sm">{step.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid lg:grid-cols-2 gap-8 mb-20">
+            <div className="bg-white border border-border/50 rounded-3xl p-6 md:p-8 shadow-sm">
+              <h2 className="text-2xl md:text-3xl font-black text-slate-900 mb-6">Who Is ESWL Most Helpful For?</h2>
+              <div className="space-y-4">
+                {eswlSuitability.map(([label, text]) => (
+                  <div key={label} className="flex gap-4">
+                    <p className="w-24 shrink-0 text-xs font-black uppercase tracking-widest text-primary pt-1">{label}</p>
+                    <p className="text-sm text-slate-600 font-medium leading-relaxed">{text}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="bg-white border border-border/50 rounded-3xl p-6 md:p-8 shadow-sm">
+              <h2 className="text-2xl md:text-3xl font-black text-slate-900 mb-6">Recovery After ESWL</h2>
+              <ul className="space-y-3 text-sm text-slate-600 font-medium leading-relaxed">
+                <li>• Most people go home the same day and resume light activity within 24–48 hours.</li>
+                <li>• Pink urine and a bruised feeling over the treated side are common for a few days.</li>
+                <li>• Fragments can cause short bouts of colic as they pass. Take the pain relief prescribed.</li>
+                <li>• Drink steadily and strain your urine to collect fragments for stone analysis.</li>
+                <li>• Seek urgent care for fever, chills, very little urine or pain that tablets do not control.</li>
+              </ul>
+              <p className="text-sm text-slate-600 font-medium leading-relaxed mt-5">
+                Comparing options? Read{" "}
+                <Link href="/treatment-option/rirs-vs-eswl-which-is-the-best-treatment" className="text-primary font-bold underline underline-offset-2">RIRS vs ESWL</Link>{" "}or see{" "}
+                <Link href="/rirs" className="text-primary font-bold underline underline-offset-2">RIRS laser surgery</Link>.
+              </p>
             </div>
           </div>
 

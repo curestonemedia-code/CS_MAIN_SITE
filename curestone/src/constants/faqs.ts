@@ -74,6 +74,26 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         q: "How can I prevent kidney stones from forming in the future?",
         a: "To prevent kidney stones, stay hydrated, follow a balanced diet low in salt and oxalates, and avoid excessive intake of calcium supplements. Regular follow-up with your healthcare provider is also important for monitoring and managing any underlying conditions that may contribute to stone formation.",
       },
+      {
+        q: "Is RIRS a major surgery?",
+        a: "RIRS is done under spinal or general anaesthesia, but there is no cut, no stitches and no scar. Most patients go home the same day or the next day and return to desk work within a few days, so it is generally considered a minimally invasive procedure rather than major surgery.",
+      },
+      {
+        q: "Is a DJ stent always needed after RIRS?",
+        a: "Not always. A temporary stent is often placed to keep urine draining while the ureter heals, especially after a large stone, a long procedure or swelling. It is usually removed within one to three weeks. Some uncomplicated cases do not need one.",
+      },
+      {
+        q: "Can RIRS remove large or multiple kidney stones?",
+        a: "RIRS can treat multiple stones and stones up to about 20 mm in one session. Larger stones may need a second session, or PCNL may be the better option. Your CT scan helps decide.",
+      },
+      {
+        q: "Which laser is used in RIRS?",
+        a: "Holmium and thulium fibre lasers are both used. The thulium fibre laser can break stones into finer dust. The choice depends on stone size, hardness and position.",
+      },
+      {
+        q: "Why is RIRS often preferred over open surgery?",
+        a: "RIRS reaches the stone through the natural urinary passage, so there is no incision, less pain, less blood loss and a much shorter recovery than open surgery. Open surgery is now rarely needed for kidney stones.",
+      },
     ],
   },
   {
@@ -133,6 +153,26 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       {
         q: "Does ESWL require anesthesia?",
         a: "Most ESWL sessions are performed without general anesthesia, using mild sedation or pain relief since the procedure is non-invasive and typically lasts 45 to 60 minutes.",
+      },
+      {
+        q: "Which kidney stones are best suited to ESWL?",
+        a: "ESWL works best for stones up to about 10 mm, and selected stones up to 15 to 20 mm, in the kidney or upper ureter that are not very hard. A CT density reading (Hounsfield units) helps predict whether the stone will break. Lower pole stones and very hard stones usually respond better to RIRS.",
+      },
+      {
+        q: "Is ESWL painful?",
+        a: "Most people feel a tapping or flicking sensation and some discomfort during the session, which is managed with pain relief or light sedation. Passing fragments afterwards can cause short episodes of colicky pain, similar to passing a small stone.",
+      },
+      {
+        q: "What happens after ESWL?",
+        a: "Most people go home the same day. Pink urine and passing small grains of stone for a few days to weeks are normal. Drink steadily, take prescribed pain relief, and strain your urine to collect fragments for analysis. A follow-up X-ray or ultrasound checks whether the stone has cleared.",
+      },
+      {
+        q: "Who should not have ESWL?",
+        a: "ESWL is not used in pregnancy, with an untreated urine infection, with uncontrolled bleeding problems or blood thinners that cannot be stopped, with a blockage below the stone, or when the stone lies close to a large blood vessel aneurysm. Very large body size can also make targeting difficult.",
+      },
+      {
+        q: "What is the success rate of ESWL?",
+        a: "Success depends on stone size, position and hardness. Small, softer stones in the kidney or upper ureter clear well, often in one session. Success falls for stones over 10 to 15 mm, hard stones and lower pole stones, where RIRS is often more reliable.",
       },
     ],
   },

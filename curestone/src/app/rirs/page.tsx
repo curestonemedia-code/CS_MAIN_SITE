@@ -7,8 +7,8 @@ import { FAQ_CATEGORIES } from "@/constants/faqs";
 
 const faqCategory = FAQ_CATEGORIES.find((category) => category.slug === "rirs")!;
 
-const TITLE = "RIRS Surgery in Gurgaon | Laser Treatment";
-const DESCRIPTION = "RIRS surgery in Gurgaon for selected kidney stone cases at Cure Stone Hospital, Sector 52. Consult for scan-based treatment planning and recovery guidance.";
+const TITLE = "RIRS Kidney Stone Surgery: Procedure, Recovery & Results";
+const DESCRIPTION = "RIRS (retrograde intrarenal surgery) removes kidney stones with a flexible scope and laser, with no cut. See who it suits, the steps, recovery and risks.";
 const URL = "https://thecurestone.com/rirs";
 
 export const metadata: Metadata = {
@@ -103,6 +103,31 @@ const steps = [
   { num: "06", title: "Discharge", desc: "Most patients go home the same day or within 24 hours." },
 ];
 
+const rirsAdvantages = [
+  "No cut, no stitches and no scar: the scope enters through the natural urinary passage.",
+  "Works for stones inside the kidney, including lower pole stones that shock waves often miss.",
+  "Often suitable for patients on blood thinners, because no tract is made through the kidney.",
+  "Short hospital stay: most patients go home the same day or the next day.",
+  "Quick return to normal life: desk work is often possible within a few days.",
+  "The stone is broken under direct vision, so fragments can be checked and cleared.",
+];
+
+const rirsLimitations = [
+  "A temporary DJ stent is often placed and may cause discomfort until it is removed.",
+  "Stones over about 20 mm may need more than one session, or PCNL may clear them better.",
+  "A narrow ureter may need a stent first and the procedure a week or two later.",
+  "Small fragments may remain and need to pass or be removed later.",
+  "It needs spinal or general anaesthesia, unlike ESWL.",
+  "Fever, blood in urine and urinary infection can occur after any stone procedure.",
+];
+
+const rirsRecovery: Array<[string, string]> = [
+  ["Day 0–1", "Discharge the same day or the next morning. Mild burning and pink urine are common."],
+  ["Days 2–5", "Return to light activity and desk work. Drink steadily to keep urine pale."],
+  ["1–3 weeks", "The DJ stent, if placed, is usually removed in a short procedure."],
+  ["4–6 weeks", "Follow-up scan to confirm clearance, and stone analysis to plan prevention."],
+];
+
 const tableData = [
   { feature: "Incisions", rirs: "None", eswl: "None", pcnl: "Small keyhole" },
   { feature: "Radiation", rirs: "None (FANS-RIRS)", eswl: "Yes", pcnl: "Minimal" },
@@ -143,7 +168,7 @@ export default function RIRSPage() {
             <div className="max-w-3xl">
               <span className="inline-block px-4 py-1.5 mb-6 text-[10px] font-black tracking-widest text-primary bg-primary/10 border border-primary/20 rounded-full uppercase">RIRS Surgery in Gurgaon</span>
               <h1 className="text-3xl sm:text-5xl lg:text-7xl font-black tracking-tight text-slate-900 leading-[1.1] md:leading-[1.05] mb-6">
-                Fans RIRS <span className="text-primary italic">Laser Surgery</span>
+                RIRS <span className="text-primary italic">Laser Surgery</span> for Kidney Stones
               </h1>
               <p className="text-base sm:text-lg md:text-xl text-slate-600 font-medium leading-relaxed max-w-2xl mb-10">
                 Retrograde Intrarenal Surgery is a laser treatment option for selected kidney stones. A flexible laser scope passes through natural urinary pathways. <strong className="text-slate-900">Suitability depends on stone size, location and scan findings.</strong>
@@ -250,6 +275,64 @@ export default function RIRSPage() {
                   <p className="text-slate-500 font-medium leading-relaxed text-sm">{step.desc}</p>
                 </div>
               ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Advantages, limitations and recovery */}
+        <section className="py-16 md:py-24 bg-white">
+          <div className="max-w-7xl mx-auto px-6 lg:px-12">
+            <div className="text-center mb-12 md:mb-16">
+              <span className="inline-block px-4 py-1.5 mb-4 text-[10px] font-black tracking-widest text-primary bg-primary/5 border border-primary/10 rounded-full uppercase">Is RIRS Right for You?</span>
+              <h2 className="text-3xl md:text-5xl font-black text-foreground">Why Choose RIRS, and <span className="text-primary">What to Know</span></h2>
+            </div>
+            <div className="grid lg:grid-cols-2 gap-6 md:gap-8 mb-12">
+              <div className="bg-primary/5 border border-primary/10 rounded-3xl p-6 md:p-8">
+                <h3 className="text-xl font-black text-slate-900 mb-5">Advantages of RIRS</h3>
+                <ul className="space-y-3">
+                  {rirsAdvantages.map((item, i) => (
+                    <li key={i} className="flex items-start gap-3 text-sm md:text-base text-slate-700 font-medium leading-relaxed">
+                      <span className="text-primary font-black shrink-0">✓</span>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="bg-amber-50 border border-amber-200 rounded-3xl p-6 md:p-8">
+                <h3 className="text-xl font-black text-amber-900 mb-5">Limitations to Discuss With Your Urologist</h3>
+                <ul className="space-y-3">
+                  {rirsLimitations.map((item, i) => (
+                    <li key={i} className="flex items-start gap-3 text-sm md:text-base text-amber-900 font-medium leading-relaxed">
+                      <span className="font-black shrink-0">•</span>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            <div className="grid md:grid-cols-2 gap-6 md:gap-8">
+              <div className="bg-white border border-border/30 rounded-3xl p-6 md:p-8 shadow-sm">
+                <h3 className="text-xl font-black text-slate-900 mb-5">Recovery After RIRS</h3>
+                <div className="space-y-4">
+                  {rirsRecovery.map(([when, what], i) => (
+                    <div key={i} className="flex gap-4">
+                      <p className="w-28 shrink-0 text-xs font-black uppercase tracking-widest text-primary pt-1">{when}</p>
+                      <p className="text-sm text-slate-600 font-medium leading-relaxed">{what}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="bg-white border border-border/30 rounded-3xl p-6 md:p-8 shadow-sm">
+                <h3 className="text-xl font-black text-slate-900 mb-5">Holmium vs Thulium Fibre Laser</h3>
+                <p className="text-sm text-slate-600 font-medium leading-relaxed mb-4">
+                  Both lasers break stones through the scope. The <strong className="text-slate-900">holmium laser</strong> has been the standard for many years and works on all stone types. The newer <strong className="text-slate-900">thulium fibre laser</strong> can turn stones into finer dust that passes more easily, which can reduce the need to remove fragments.
+                </p>
+                <p className="text-sm text-slate-600 font-medium leading-relaxed">
+                  The choice depends on stone size, hardness and position. Either way, the stone is broken inside the body, so there is no cut. Read more about{" "}
+                  <Link href="/treatment-option/is-dj-stent-necessary-after-rirs" className="text-primary font-bold underline underline-offset-2">whether a stent is needed after RIRS</Link>{" "}and{" "}
+                  <Link href="/treatment-option/how-much-time-does-rirs-take" className="text-primary font-bold underline underline-offset-2">how long RIRS takes</Link>.
+                </p>
+              </div>
             </div>
           </div>
         </section>

@@ -34,11 +34,11 @@ const MIGRATION_REDIRECTS: Array<{ source: string; destination: string }> = [
   { source: "/uncategorized/are-there-any-disadvantages-of-rirs", destination: "/kidney/are-there-any-disadvantages-of-rirs" },
   {
     source: "/uncategorized/the-role-of-diet-in-kidney-stone-formation-prevention",
-    destination: "/kidney-stones/the-role-of-diet-in-kidney-stone-formation-prevention",
+    destination: "/diet/right-diet-for-kidney-stones",
   },
   {
     source: "/uncategorized/in-which-kidney-stone-cases-is-the-eswl-method-helpful",
-    destination: "/kidney-stones/in-which-kidney-stone-cases-is-the-eswl-method-helpful",
+    destination: "/eswl",
   },
 
   // --- Garbled non-ASCII-dash encoding in the slug (both the "e28091"-style
@@ -61,10 +61,10 @@ const MIGRATION_REDIRECTS: Array<{ source: string; destination: string }> = [
   },
 
   // --- Slug rename / stray old variant.
-  { source: "/blog/the-best-treatment-for-7mm-kidney-stones", destination: "/kidney-stones/best-treatment-for-7mm-kidney-stones" },
+  { source: "/blog/the-best-treatment-for-7mm-kidney-stones", destination: "/kidney-stones/can-a-7mm-kidney-stone-dissolve" },
   {
     source: "/kidney-stones/why-patients-from-all-over-india-come-to-curestone",
-    destination: "/kidney-stones/why-patients-from-all-over-globe-come-to-cure-stone",
+    destination: "/about",
   },
 
   // --- Real, published Hindi posts (truncated old slugs).
@@ -116,6 +116,43 @@ const MIGRATION_REDIRECTS: Array<{ source: string; destination: string }> = [
   // comprehensive cost guide. Old URLs 301 to the stronger current page.
   { source: "/cost/how-much-does-rirs-cost", destination: "/rirs-cost" },
   { source: "/cost", destination: "/kidney-stone-surgery-cost-guide" },
+  // --- Content consolidation (Dec 2026): overlapping blog posts merged into
+  // one stronger page per topic (pain location, passing stages, size/surgery,
+  // dissolving, non-surgical, diet, recurrence, procedures). RIRS and ESWL
+  // explainers merged into the /rirs and /eswl procedure pages; unpublished
+  // RIRS Gurgaon/Delhi posts that were 404ing now point at /rirs-in-gurgaon.
+  { source: "/kidney-stones/where-do-you-feel-kidney-stone-pain-2", destination: "/kidney-stones/where-do-you-feel-kidney-stone-pain" },
+  { source: "/kidney/is-your-back-pain-actually-a-kidney-stone", destination: "/kidney-stones/where-do-you-feel-kidney-stone-pain" },
+  { source: "/kidney-stones/kidney-stones-pain-location-when-to-seek-help", destination: "/kidney-stones/where-do-you-feel-kidney-stone-pain" },
+  { source: "/kidney/what-is-the-first-symptom-of-a-kidney-stone", destination: "/kidney-stones/where-do-you-feel-kidney-stone-pain" },
+  { source: "/kidney/5-signs-that-say-you-have-kidney-stones", destination: "/kidney-stones/where-do-you-feel-kidney-stone-pain" },
+  { source: "/kidney-stones/what-is-the-final-stage-of-a-kidney-stone", destination: "/kidney/what-is-the-last-stage-of-passing-a-kidney-stone" },
+  { source: "/kidney-stones/what-are-the-signs-that-a-kidney-stone-is-about-to-pass", destination: "/kidney/what-is-the-last-stage-of-passing-a-kidney-stone" },
+  { source: "/kidney-stones/how-do-you-know-when-a-kidney-stone-is-close-to-passing", destination: "/kidney/what-is-the-last-stage-of-passing-a-kidney-stone" },
+  { source: "/kidney-stones/how-long-does-it-take-to-pass-kidney-stones", destination: "/kidney-stones/how-can-i-speed-up-the-passing-of-kidney-stones" },
+  { source: "/kidney-stones/when-do-kidney-stones-need-surgery", destination: "/kidney-stones/small-vs-large-kidney-stones-which-surgery-works-best" },
+  { source: "/kidney-stones/what-is-the-best-way-to-remove-large-kidney-stones", destination: "/kidney-stones/small-vs-large-kidney-stones-which-surgery-works-best" },
+  { source: "/kidney-stones/can-i-treat-kidney-stones-myself", destination: "/treatment-option/what-is-the-fastest-way-to-dissolve-a-kidney-stone" },
+  { source: "/treatment-option/non-surgical-treatment-options-for-small-kidney-stones", destination: "/kidney-stones/can-kidney-stones-be-treated-without-surgery" },
+  { source: "/diet/what-to-eat-if-youve-kidney-stones", destination: "/diet/right-diet-for-kidney-stones" },
+  { source: "/kidney-stones/the-role-of-diet-in-kidney-stone-formation-prevention", destination: "/diet/right-diet-for-kidney-stones" },
+  { source: "/kidney-stones/recurring-kidney-stones-heres-what-you-need-to-know", destination: "/kidney-stones/how-to-avoid-kidney-stones-recurrence" },
+  { source: "/kidney-stones/4-methods-of-kidney-stone-removal-a-guide", destination: "/kidney-stones/what-is-the-safest-procedure-for-a-kidney-stone" },
+  { source: "/kidney/what-is-the-number-1-treatment-for-kidney-stones", destination: "/kidney-stones/what-is-the-safest-procedure-for-a-kidney-stone" },
+  { source: "/kidney/how-is-it-possible-to-remove-kidney-stones-painlessly", destination: "/kidney-stones/what-is-the-safest-procedure-for-a-kidney-stone" },
+  { source: "/kidney/what-is-the-new-surgery-for-kidney-stones", destination: "/kidney-stones/what-is-the-safest-procedure-for-a-kidney-stone" },
+  { source: "/kidney/laser-surgery-for-kidney-stones", destination: "/kidney-stones/what-is-the-safest-procedure-for-a-kidney-stone" },
+  { source: "/kidney-stones/does-beer-help-with-kidney-stones", destination: "/diet/can-drinks-dissolve-kidney-stones" },
+  { source: "/kidney-stones/why-is-rirs-best-for-kidney-stones", destination: "/rirs" },
+  { source: "/treatment-option/why-rirs-best-for-kidney-stones", destination: "/rirs" },
+  { source: "/treatment-option/how-is-rirs-performed-a-detailed-guide", destination: "/rirs" },
+  { source: "/kidney/laser-rirs-for-stones-retrograde-intrarenal-surgery", destination: "/rirs" },
+  { source: "/kidney-stones/lithotripsy-for-kidney-stones-how-is-it-done", destination: "/eswl" },
+  { source: "/kidney-stones/in-which-kidney-stone-cases-is-the-eswl-method-helpful", destination: "/eswl" },
+  { source: "/kidney-stones/best-rirs-in-gurgaon-kidney-stone-treatment", destination: "/rirs-in-gurgaon" },
+  { source: "/kidney-stones/best-rirs-in-gurgaon-the-ultimate-kidney-stone-removal", destination: "/rirs-in-gurgaon" },
+  { source: "/kidney/best-rirs-in-delhi-advanced-kidney-stone-treatment", destination: "/rirs-in-gurgaon" },
+  { source: "/kidney-stones/why-patients-from-all-over-globe-come-to-cure-stone", destination: "/about" },
 ];
 
 const nextConfig: NextConfig = {
