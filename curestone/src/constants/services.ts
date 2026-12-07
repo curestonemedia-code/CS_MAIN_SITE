@@ -121,7 +121,7 @@ export const SERVICES: ServiceDetail[] = [
     videoGallery: [],
     faqs: [
       { q: "Can I live normally without a gallbladder?", a: "Yes, the liver continues to produce bile. Most patients experience no long-term dietary restrictions." },
-      { q: "Why choice laparoscopic over open surgery?", a: "Laparoscopic surgery involves smaller incisions, less pain, and much faster recovery times." }
+      { q: "Why choose laparoscopic over open surgery?", a: "Laparoscopic surgery involves smaller incisions, less pain, and much faster recovery times." }
     ]
   }
 ];

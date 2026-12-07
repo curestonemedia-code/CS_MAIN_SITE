@@ -47,9 +47,9 @@ export default function SpecialtyPage() {
                     <span
                       key={i}
                       className={i === 0 ? "text-primary italic" : "text-slate-900"}
-                      style={{ marginRight: i < arr.length - 1 ? '0.25em' : 0 }}
                     >
                       {word}
+                      {i < arr.length - 1 && " "}
                       {i === 1 && <br />}
                     </span>
                   ))}
