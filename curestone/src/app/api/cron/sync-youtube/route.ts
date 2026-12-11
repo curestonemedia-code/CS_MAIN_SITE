@@ -15,6 +15,10 @@ export async function GET(request: NextRequest) {
 
   try {
     const summary = await syncVideos();
+    if (summary.errors.length > 0) {
+      console.error("[cron/sync-youtube] completed with errors:", summary.errors);
+      return NextResponse.json(summary, { status: 500 });
+    }
     return NextResponse.json(summary);
   } catch (error) {
     console.error("[cron/sync-youtube] failed:", error);

@@ -1,25 +1,25 @@
-// Re-runs classification for every synced video against the current
-// taxonomy — needed whenever the taxonomy itself changes (categories went
-// from single-select to multi-select, new buckets were added), since a
-// video's *correct* categories can change even if its old single category
-// was already technically right.
+// Re-runs classification for synced videos against the current taxonomy.
 //
-// Uses whichever classifier provider is configured (NVIDIA_API_KEY first,
-// GROQ_API_KEY as a fallback — see src/lib/nvidia.ts / youtubeSync.ts).
+// Uses whichever classifier provider is configured (GROQ_API_KEY first,
+// NVIDIA_API_KEY as an automatic fallback — see src/lib/youtubeSync.ts).
 // Skips any video an editor has manually corrected in Studio (aiCategorized
 // === false) — those are never touched by an automated pass.
 //
-// Safe to re-run any time the taxonomy changes again.
-//
 // Run with:
 //
-//   npm run reclassify-all-videos
+//   npm run reclassify-all-videos                  # full library pass
+//   npm run reclassify-all-videos -- --only-fallback # only stuck ["other"] + empty-tag videos
 
-import { reclassifyAllVideos } from "../src/lib/youtubeSync.ts";
+import { reclassifyAllVideos, reclassifyFallbackVideos } from "../src/lib/youtubeSync.ts";
 
 async function main() {
-  console.log("Re-classifying every synced video against the current taxonomy...");
-  const summary = await reclassifyAllVideos();
+  const onlyFallback = process.argv.includes("--only-fallback");
+  console.log(
+    onlyFallback
+      ? 'Re-classifying only unclassified fallback videos (categories: ["other"], tags: [])...'
+      : "Re-classifying every synced video against the current taxonomy..."
+  );
+  const summary = onlyFallback ? await reclassifyFallbackVideos() : await reclassifyAllVideos();
   console.log(`\n${summary.candidateCount} candidate video(s) considered.`);
   console.log(`${summary.changedCount} document(s) patched with a fresh classification.`);
   if (summary.skippedEditorReviewed > 0) {

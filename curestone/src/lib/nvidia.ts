@@ -1,17 +1,17 @@
 // Lightweight hand-rolled client for build.nvidia.com's OpenAI-compatible
 // chat completions endpoint — mirrors sanityFetch/sanityMutate's style
 // rather than adding a new SDK dependency for one endpoint. Used as the
-// video classifier's primary provider (see youtubeSync.ts), with Groq as a
-// fallback when NVIDIA_API_KEY isn't set.
+// video classifier's fallback provider (see youtubeSync.ts) whenever Groq is
+// unavailable, unconfigured, or rate-limited.
 const NVIDIA_API_BASE = "https://integrate.api.nvidia.com/v1";
-// NVIDIA Build models reach end-of-life and get pulled without much warning
-// (meta/llama-3.1-70b-instruct did, with a 410 Gone). Worse: a model can be
-// listed in GET /v1/models and still 404 ("Function ... Not found for
-// account ...") because the specific hosted deployment isn't entitled on
-// this account/key, even though the model itself is real — confirmed by
-// actually POSTing to /v1/chat/completions, not just checking the catalog
-// listing. If this one also breaks, re-verify the same way before swapping.
-const NVIDIA_MODEL = "meta/llama-3.2-11b-vision-instruct";
+// NVIDIA Build models reach end-of-life and get pulled with 410 Gone
+// (meta/llama-3.1-70b-instruct did, then meta/llama-3.2-11b-vision-instruct
+// hit EOL on 2026-11-05). Worse: a model can be listed in GET /v1/models
+// and still 404 ("Function ... Not found for account ..."), and reasoning
+// models spend max_tokens in `reasoning_content` leaving `content: null`.
+// Verified live via POST /v1/chat/completions to return direct JSON content
+// cleanly; re-verify the same way before swapping again.
+const NVIDIA_MODEL = "nvidia/nemotron-3.5-bolt-e4b";
 
 export function hasNvidiaKey(): boolean {
   return Boolean(process.env.NVIDIA_API_KEY);
@@ -21,8 +21,8 @@ export function hasNvidiaKey(): boolean {
 // back) hangs the fetch forever — hit in practice: a 1,450-video reclassify
 // run sat at 0% CPU for 30+ minutes on one dead connection, with no
 // indication anything was wrong. A timeout turns that into a normal
-// catchable failure the retry/skip logic already handles.
-const REQUEST_TIMEOUT_MS = 45_000;
+// catchable failure the retry/fallback logic already handles.
+const REQUEST_TIMEOUT_MS = 30_000;
 
 /** Returns the raw assistant message content, or null if NVIDIA_API_KEY isn't set. Throws on an HTTP error or timeout. */
 export async function nvidiaChat(
@@ -79,9 +79,25 @@ export function extractJsonObject(raw: string): string {
   if (start === -1) return raw.trim();
 
   let depth = 0;
+  let inString = false;
+  let escaped = false;
   for (let i = start; i < raw.length; i++) {
-    if (raw[i] === "{") depth++;
-    else if (raw[i] === "}") {
+    const ch = raw[i];
+    if (inString) {
+      if (escaped) {
+        escaped = false;
+      } else if (ch === "\\") {
+        escaped = true;
+      } else if (ch === '"') {
+        inString = false;
+      }
+      continue;
+    }
+    if (ch === '"') {
+      inString = true;
+    } else if (ch === "{") {
+      depth++;
+    } else if (ch === "}") {
       depth--;
       if (depth === 0) return raw.slice(start, i + 1).trim();
     }

@@ -1,7 +1,11 @@
 import { getGroq } from "./groq.ts";
 import { extractJsonObject, nvidiaChat } from "./nvidia.ts";
 import { sanityMutate } from "./sanity.ts";
-import { fetchAllVideosForReclassification, fetchKnownVideoIds } from "./youtubeVideos.ts";
+import {
+  fetchAllVideosForReclassification,
+  fetchFallbackVideosForReclassification,
+  fetchKnownVideoIds,
+} from "./youtubeVideos.ts";
 import type { SizeSubcategory, VideoCategory } from "./youtubeVideos.ts";
 
 const CHANNEL_HANDLE = "@cure_stone";
@@ -49,6 +53,7 @@ export interface SyncSummary {
   totalOnChannel: number;
   newCount: number;
   classifiedAsOther: number;
+  skippedClassificationFailure: number;
   errors: string[];
 }
 
@@ -140,18 +145,12 @@ export async function fetchVideoDetails(ids: string[]): Promise<RawVideoDetails[
   return results;
 }
 
-const FALLBACK_CLASSIFICATION: Classification = { categories: ["other"], tags: [] };
-
-// The classification model carries a large fixed "reasoning" cost per call
-// regardless of prompt size, so classifying one video per call burns through
-// a free-tier daily token budget almost immediately (hit in practice: ~270
-// single-video calls exhausted a 200k-token/day quota on Groq). Batching
-// many videos into one call amortizes that fixed cost. Kept smaller than
-// Groq's working value (15) because the currently-available NVIDIA model is
-// a lighter 11B model, which is more prone to malformed/truncated JSON on a
-// long multi-category output — a smaller batch means a retry (or, worst
-// case, a skip) costs fewer videos.
+// Batching multiple videos per call amortizes the fixed per-call overhead
+// (keeping daily cron runs at ~1,500 tokens/day out of Groq's 200k/day
+// budget) while keeping responses compact enough that both Groq and the
+// NVIDIA fallback reliably emit complete JSON without truncation.
 const CLASSIFY_BATCH_SIZE = 8;
+const GROQ_TIMEOUT_MS = 30_000;
 
 export interface ClassifiableVideo {
   ytId: string;
@@ -183,37 +182,64 @@ You will receive a JSON array of videos (ytId + title, sometimes a short descrip
 - "tags": up to 4 short lowercase keywords drawn from the title/description (e.g. "rirs", "stent", "hydration") — freeform, but keep them short and relevant.
 Never return a category outside the list above.`;
 
-async function callClassifierModel(systemPrompt: string, userContent: string, maxTokens: number): Promise<string | null> {
-  const nvidiaResult = await nvidiaChat(systemPrompt, userContent, maxTokens);
-  if (nvidiaResult !== null) return nvidiaResult;
+async function callClassifierModel(systemPrompt: string, userContent: string, maxTokens: number): Promise<string> {
+  const providerErrors: string[] = [];
 
+  // Primary: Groq — already powers production chat/diet-plan routes, supports
+  // strict json_object output, and handles daily cron volume well within quota.
   const groq = getGroq();
-  if (!groq) return null;
+  if (groq) {
+    try {
+      const completion = await groq.chat.completions.create(
+        {
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: userContent },
+          ],
+          model: "openai/gpt-oss-20b",
+          reasoning_effort: "low",
+          temperature: 0.1,
+          max_tokens: maxTokens,
+          response_format: { type: "json_object" },
+          stream: false,
+        },
+        { timeout: GROQ_TIMEOUT_MS, maxRetries: 1 }
+      );
+      const content = completion.choices[0]?.message?.content;
+      if (content) return content;
+      providerErrors.push("Groq returned empty content");
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : String(error);
+      console.warn(`[youtubeSync] Groq classifier failed, falling back to NVIDIA: ${msg}`);
+      providerErrors.push(`Groq: ${msg}`);
+    }
+  }
 
-  const completion = await groq.chat.completions.create({
-    messages: [
-      { role: "system", content: systemPrompt },
-      { role: "user", content: userContent },
-    ],
-    model: "openai/gpt-oss-20b",
-    reasoning_effort: "low",
-    temperature: 0.1,
-    max_tokens: maxTokens,
-    response_format: { type: "json_object" },
-    stream: false,
-  });
+  // Fallback: NVIDIA Build — actually reached on Groq errors/rate limits, not
+  // only when GROQ_API_KEY is unset.
+  try {
+    const nvidiaResult = await nvidiaChat(systemPrompt, userContent, maxTokens);
+    if (nvidiaResult) return nvidiaResult;
+    if (process.env.NVIDIA_API_KEY) {
+      providerErrors.push("NVIDIA returned empty content");
+    }
+  } catch (error) {
+    const msg = error instanceof Error ? error.message : String(error);
+    console.warn(`[youtubeSync] NVIDIA classifier failed: ${msg}`);
+    providerErrors.push(`NVIDIA: ${msg}`);
+  }
 
-  return completion.choices[0]?.message?.content ?? null;
+  if (providerErrors.length > 0) {
+    throw new Error(`All configured classifier providers failed (${providerErrors.join("; ")})`);
+  }
+  throw new Error("no classifier provider configured (set GROQ_API_KEY or NVIDIA_API_KEY)");
 }
 
 // IMPORTANT: this returns a *partial* map on failure — a video missing from
 // the result means "couldn't classify it", not "classify it as other". Never
-// fill in FALLBACK_CLASSIFICATION here. The two callers below need
-// different defaults for a missing entry (a brand-new video being created
-// is fine defaulting to "other"; an existing video being re-classified must
-// be left untouched) — baking a default in at this layer previously caused
-// a single malformed model response to wipe 1,450 already-correct
-// categories down to "other" in one patch. Never repeat that.
+// fill in a fake `"other"` fallback here: both callers must skip failed videos
+// (leaving existing docs untouched on reclassify, and deferring new docs to
+// the next sync run instead of locking them in as `"other"` permanently).
 async function classifyBatchOnce(videos: ClassifiableVideo[]): Promise<Map<string, Classification>> {
   const result = new Map<string, Classification>();
 
@@ -221,7 +247,6 @@ async function classifyBatchOnce(videos: ClassifiableVideo[]): Promise<Map<strin
     videos.map((v) => ({ ytId: v.ytId, title: v.title, description: v.description?.slice(0, 200) }))
   );
   const raw = await callClassifierModel(BATCH_SYSTEM_PROMPT, userContent, 350 * videos.length);
-  if (!raw) throw new Error("no classifier provider configured (set NVIDIA_API_KEY or GROQ_API_KEY)");
 
   const parsed = JSON.parse(extractJsonObject(raw)) as {
     results?: Array<{ ytId?: string; categories?: unknown; sizeSubcategory?: string | null; tags?: unknown }>;
@@ -231,8 +256,12 @@ async function classifyBatchOnce(videos: ClassifiableVideo[]): Promise<Map<strin
     if (!item.ytId) continue;
 
     const rawCategories = Array.isArray(item.categories) ? item.categories : [];
-    const categories = rawCategories.filter((c): c is VideoCategory => CATEGORY_VALUES.includes(c as VideoCategory));
-    const finalCategories = categories.length > 0 ? categories : (["other"] as VideoCategory[]);
+    const validCategories = Array.from(
+      new Set(rawCategories.filter((c): c is VideoCategory => CATEGORY_VALUES.includes(c as VideoCategory)))
+    );
+    const nonOtherCategories = validCategories.filter((c) => c !== "other");
+    const finalCategories: VideoCategory[] =
+      nonOtherCategories.length > 0 ? nonOtherCategories : ["other"];
 
     const sizeSubcategory: SizeSubcategory | undefined =
       finalCategories.includes("size") && SIZE_SUBCATEGORY_VALUES.includes(item.sizeSubcategory as SizeSubcategory)
@@ -240,10 +269,21 @@ async function classifyBatchOnce(videos: ClassifiableVideo[]): Promise<Map<strin
         : undefined;
 
     const tags = Array.isArray(item.tags)
-      ? item.tags.filter((t): t is string => typeof t === "string").slice(0, 4)
+      ? Array.from(
+          new Set(
+            item.tags
+              .filter((t): t is string => typeof t === "string")
+              .map((t) => t.trim().toLowerCase())
+              .filter(Boolean)
+          )
+        ).slice(0, 4)
       : [];
 
     result.set(item.ytId, { categories: finalCategories, sizeSubcategory, tags });
+  }
+
+  if (videos.length > 0 && result.size === 0) {
+    throw new Error(`Classifier returned 0 valid results for batch of ${videos.length} video(s)`);
   }
 
   return result;
@@ -291,17 +331,33 @@ export async function syncVideos(): Promise<SyncSummary> {
 
   const newIds = allIds.filter((id) => !knownIds.has(id));
   if (newIds.length === 0) {
-    return { totalOnChannel: allIds.length, newCount: 0, classifiedAsOther: 0, errors };
+    return {
+      totalOnChannel: allIds.length,
+      newCount: 0,
+      classifiedAsOther: 0,
+      skippedClassificationFailure: 0,
+      errors,
+    };
   }
 
   const details = await fetchVideoDetails(newIds);
   const classifications = await classifyVideos(details);
   let classifiedAsOther = 0;
+  let skippedClassificationFailure = 0;
 
   const mutations = [];
   for (const video of details) {
     try {
-      const classification = classifications.get(video.ytId) ?? FALLBACK_CLASSIFICATION;
+      const classification = classifications.get(video.ytId);
+      if (!classification) {
+        // Don't write a fake `["other"]` document when classification failed:
+        // leaving it out of Sanity means the next scheduled sync sees it as
+        // new and automatically retries once the classifier recovers.
+        skippedClassificationFailure += 1;
+        errors.push(`"${video.title}" (${video.ytId}): classification failed — skipped for next sync retry`);
+        continue;
+      }
+
       if (classification.categories.length === 1 && classification.categories[0] === "other") classifiedAsOther += 1;
 
       mutations.push({
@@ -331,7 +387,13 @@ export async function syncVideos(): Promise<SyncSummary> {
     await sanityMutate(mutations);
   }
 
-  return { totalOnChannel: allIds.length, newCount: details.length, classifiedAsOther, errors };
+  return {
+    totalOnChannel: allIds.length,
+    newCount: mutations.length,
+    classifiedAsOther,
+    skippedClassificationFailure,
+    errors,
+  };
 }
 
 export interface ReclassifySummary {
@@ -341,23 +403,34 @@ export interface ReclassifySummary {
   skippedClassificationFailure: number;
 }
 
-/**
- * Full re-classification pass — used when the taxonomy itself changes (e.g.
- * going from one category per video to several, or adding new buckets),
- * since a video's *correct* categories can change even if its old single
- * category was already right. Skips any video an editor has manually
- * corrected (aiCategorized === false).
- */
-export async function reclassifyAllVideos(): Promise<ReclassifySummary> {
-  const all = await fetchAllVideosForReclassification();
-  const candidates = all.filter((v) => v.aiCategorized !== false);
-  const skippedEditorReviewed = all.length - candidates.length;
-
+async function runReclassification(
+  candidates: { _id: string; ytId: string; title: string; aiCategorized?: boolean }[],
+  skippedEditorReviewed: number,
+  includeDescriptions: boolean
+): Promise<ReclassifySummary> {
   if (candidates.length === 0) {
     return { candidateCount: 0, changedCount: 0, skippedEditorReviewed, skippedClassificationFailure: 0 };
   }
 
-  const classifications = await classifyVideos(candidates.map((c) => ({ ytId: c.ytId, title: c.title })));
+  const descriptionByYtId = new Map<string, string>();
+  if (includeDescriptions && process.env.YOUTUBE_API_KEY) {
+    try {
+      const details = await fetchVideoDetails(candidates.map((c) => c.ytId));
+      for (const detail of details) {
+        if (detail.description) descriptionByYtId.set(detail.ytId, detail.description);
+      }
+    } catch (error) {
+      console.warn("[youtubeSync] Could not fetch YouTube descriptions for reclassification, continuing with titles only:", error);
+    }
+  }
+
+  const classifications = await classifyVideos(
+    candidates.map((c) => ({
+      ytId: c.ytId,
+      title: c.title,
+      description: descriptionByYtId.get(c.ytId),
+    }))
+  );
 
   const mutations = [];
   let skippedClassificationFailure = 0;
@@ -396,4 +469,29 @@ export async function reclassifyAllVideos(): Promise<ReclassifySummary> {
   }
 
   return { candidateCount: candidates.length, changedCount: mutations.length, skippedEditorReviewed, skippedClassificationFailure };
+}
+
+/**
+ * Full re-classification pass — used when the taxonomy itself changes (e.g.
+ * going from one category per video to several, or adding new buckets),
+ * since a video's *correct* categories can change even if its old single
+ * category was already right. Skips any video an editor has manually
+ * corrected (aiCategorized === false).
+ */
+export async function reclassifyAllVideos(): Promise<ReclassifySummary> {
+  const all = await fetchAllVideosForReclassification();
+  const candidates = all.filter((v) => v.aiCategorized !== false);
+  const skippedEditorReviewed = all.length - candidates.length;
+  return runReclassification(candidates, skippedEditorReviewed, false);
+}
+
+/**
+ * Targeted repair pass — only reclassifies videos stuck in the legacy
+ * failure-fallback state (`categories == ["other"]` and no tags, not manually
+ * edited). Fetches YouTube descriptions when `YOUTUBE_API_KEY` is configured
+ * for higher accuracy.
+ */
+export async function reclassifyFallbackVideos(): Promise<ReclassifySummary> {
+  const candidates = await fetchFallbackVideosForReclassification();
+  return runReclassification(candidates, 0, true);
 }

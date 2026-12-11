@@ -72,3 +72,16 @@ export async function fetchAllVideosForReclassification(): Promise<
     query: `*[_type == "youtubeVideo"]{_id, ytId, title, aiCategorized}`,
   });
 }
+
+/**
+ * Videos stuck in the legacy failure-fallback state (`categories == ["other"]`
+ * with no tags, not manually reviewed by an editor). Used for targeted repair
+ * after a classifier outage without re-running the entire library.
+ */
+export async function fetchFallbackVideosForReclassification(): Promise<
+  { _id: string; ytId: string; title: string; aiCategorized?: boolean }[]
+> {
+  return sanityFetch<{ _id: string; ytId: string; title: string; aiCategorized?: boolean }[]>({
+    query: `*[_type == "youtubeVideo" && aiCategorized != false && count(categories) == 1 && categories[0] == "other" && (!defined(tags) || count(tags) == 0)]{_id, ytId, title, aiCategorized}`,
+  });
+}
