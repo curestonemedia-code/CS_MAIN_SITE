@@ -72,8 +72,8 @@ export default async function BlogListPage({ searchParams }: BlogListPageProps) 
                 Kidney Stone Health Blog
               </h1>
               <p className="mt-6 max-w-2xl text-lg font-medium leading-8 text-blue-100">
-                Browse Sanity-powered articles on kidney stones, RIRS, PCNL, diet,
-                symptoms, recovery, and urology care in Gurgaon.
+                Simple, clear answers on kidney stone symptoms, diet, treatment
+                and recovery from Cure Stone Hospital, Gurgaon.
               </p>
               <div className="mt-8 flex flex-wrap gap-3 text-sm font-bold text-blue-100">
                 <span>{total} articles</span>
