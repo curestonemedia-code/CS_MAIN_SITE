@@ -17,11 +17,11 @@ export async function generateMetadata({ params }: SpecialtyLayoutProps): Promis
   const service = SERVICES.find((s) => s.slug === slug);
 
   if (!service) {
-    return { title: "Specialty Not Found | Cure Stone" };
+    return { title: "Specialty Not Found" };
   }
 
   const title = slug === "kidney-stone-treatment"
-    ? "Kidney Stone Treatment Options | Cure Stone"
+    ? "Kidney Stone Treatment Options in Gurgaon"
     : `${service.name}, Gurgaon`;
   const description = service.shortDesc;
   const url = `${SITE_URL}/specialties/${service.slug}`;

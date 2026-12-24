@@ -25,7 +25,7 @@ const DESCRIPTION =
 const URL = "https://thecurestone.com/ursl-cost-in-gurgaon";
 
 export const metadata: Metadata = {
-  title: TITLE,
+  title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: URL },
   openGraph: {

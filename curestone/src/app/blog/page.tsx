@@ -14,29 +14,6 @@ const DESCRIPTION =
   "Articles on kidney stones, laser treatment, RIRS, PCNL, diet, and urology care from Cure Stone Hospital in Gurgaon.";
 const URL = "https://thecurestone.com/blog";
 
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  alternates: {
-    canonical: URL,
-  },
-  openGraph: {
-    title: TITLE,
-    description: DESCRIPTION,
-    url: URL,
-    siteName: "Cure Stone",
-    type: "website",
-    locale: "en_IN",
-    images: [{ url: "/assets/doctor.png", width: 753, height: 807, alt: TITLE }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: TITLE,
-    description: DESCRIPTION,
-    images: ["/assets/doctor.png"],
-  },
-};
-
 type BlogListPageProps = {
   searchParams: Promise<{
     page?: string;
@@ -44,6 +21,36 @@ type BlogListPageProps = {
     q?: string;
   }>;
 };
+
+export async function generateMetadata({ searchParams }: BlogListPageProps): Promise<Metadata> {
+  const resolved = await searchParams;
+  const pageNum = Number(resolved.page || "1") || 1;
+  const isFilteredOrPaginated = pageNum > 1 || Boolean(resolved.category?.trim()) || Boolean(resolved.q?.trim());
+
+  return {
+    title: TITLE,
+    description: DESCRIPTION,
+    alternates: {
+      canonical: URL,
+    },
+    ...(isFilteredOrPaginated ? { robots: { index: false, follow: true } } : {}),
+    openGraph: {
+      title: TITLE,
+      description: DESCRIPTION,
+      url: URL,
+      siteName: "Cure Stone",
+      type: "website",
+      locale: "en_IN",
+      images: [{ url: "/assets/doctor.png", width: 753, height: 807, alt: TITLE }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: TITLE,
+      description: DESCRIPTION,
+      images: ["/assets/doctor.png"],
+    },
+  };
+}
 
 export default async function BlogListPage({ searchParams }: BlogListPageProps) {
   const resolvedSearchParams = await searchParams;

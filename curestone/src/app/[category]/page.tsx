@@ -15,8 +15,11 @@ type CategoryPageProps = {
   searchParams: Promise<{ page?: string; q?: string }>;
 };
 
-export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: CategoryPageProps): Promise<Metadata> {
   const { category } = await params;
+  const resolvedSearchParams = await searchParams;
+  const pageNum = Number(resolvedSearchParams.page || "1") || 1;
+  const isFilteredOrPaginated = pageNum > 1 || Boolean(resolvedSearchParams.q?.trim());
   const { categories } = await getBlogIndex({ category });
   const match = categories.find((c) => c.slug === category);
 
@@ -33,6 +36,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
     alternates: {
       canonical: url,
     },
+    ...(isFilteredOrPaginated ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       title,
       description,

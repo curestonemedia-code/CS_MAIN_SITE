@@ -35,7 +35,12 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
     };
   }
 
-  const title = post.seo?.metaTitle || post.title;
+  const rawTitle = (post.seo?.metaTitle || post.title).trim();
+  // Strip any trailing "| Cure Stone" so layout.tsx's "%s | Cure Stone"
+  // template never renders "| Cure Stone | Cure Stone".
+  const title =
+    rawTitle.replace(/\s*[|\u2013\u2014-]\s*(?:The\s+)?Cure\s*Stone\s*$/i, "").trim() || rawTitle;
+  const fullTitle = `${title} | Cure Stone`;
   const description = post.seo?.metaDescription || post.excerpt || "";
   // The declared width/height must match the actual asset — a mismatch (e.g.
   // always claiming the 753x807 doctor-photo fallback size while serving a
@@ -54,7 +59,7 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
       canonical: url,
     },
     openGraph: {
-      title,
+      title: fullTitle,
       description,
       url,
       siteName: "Cure Stone",
@@ -67,7 +72,7 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
     },
     twitter: {
       card: "summary_large_image",
-      title,
+      title: fullTitle,
       description,
       images: [image || "/assets/doctor.png"],
     },

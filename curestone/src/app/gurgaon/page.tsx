@@ -9,7 +9,7 @@ const address = "Cure Stone Hospital, Sector 52, Near Plot 3, Road No. D-13 A, A
 const phone = "+91 88002 63884";
 
 export const metadata: Metadata = {
-  title: "Kidney Stone Treatment & Surgery in Gurgaon | Cure Stone",
+  title: { absolute: "Kidney Stone Treatment & Surgery in Gurgaon | Cure Stone" },
   description: "Meet Dr. Deepanshu Gupta at Cure Stone Hospital, Sector 52, Gurgaon. Discuss RIRS, URSL, Mini-PCNL or ESWL after scan review. Call +91 88002 63884.",
   alternates: { canonical: "https://thecurestone.com/gurgaon" },
   openGraph: {

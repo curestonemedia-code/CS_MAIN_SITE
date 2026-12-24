@@ -17,14 +17,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Kidney Stone Surgery in Gurgaon",
+  title: {
+    absolute: "Cure Stone | Kidney Stone & RIRS Surgery Hospital, Gurgaon",
+  },
   description:
-    "Cure Stone offers kidney stone treatment in Gurgaon with RIRS, PCNL, ESWL and URSL options at Sector 52. Consult a urologist doctor in Gurgaon.",
+    "Cure Stone offers kidney stone treatment in Gurgaon with RIRS, PCNL, ESWL and URSL options at Sector 52. Consult Dr. Deepanshu Gupta, urologist in Gurgaon.",
   alternates: {
     canonical: "https://thecurestone.com",
   },
   openGraph: {
-    title: "Cure Stone | Kidney Stone Surgery in Gurgaon",
+    title: "Cure Stone | Kidney Stone & RIRS Surgery Hospital, Gurgaon",
     description:
       "RIRS surgery in Gurgaon and laser stone treatment options at Cure Stone Hospital, Sector 52.",
     url: "https://thecurestone.com",
